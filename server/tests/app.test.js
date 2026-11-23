@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 
 const f = require('./fixtures');
-const { createApp } = require('../src/app');
+const { createApp, makeCache } = require('../src/app');
 
 // fake client in place of OpenWeather, counting the calls
 function fakeClient(extra = {}) {
@@ -106,5 +106,21 @@ describe('GET /api/cities', () => {
     const res = await request(createApp(client)).get('/api/cities?q=s');
     assert.deepEqual(res.body, []);
     assert.equal(calls.cities, 0);
+  });
+});
+
+describe('the cache', () => {
+  it('forgets after the time is up and keeps only the newest places', () => {
+    let now = 0;
+    const cache = makeCache(2, 1000, () => now);
+    cache.set('a', 1);
+    cache.set('b', 2);
+    cache.set('c', 3);
+    assert.equal(cache.size, 2);
+    assert.equal(cache.get('a'), undefined);
+    assert.equal(cache.get('c'), 3);
+    now = 1000;
+    assert.equal(cache.get('c'), undefined);
+    assert.equal(cache.size, 1);
   });
 });

@@ -9,17 +9,42 @@ const { formatCity, buildResponse } = require('./transform');
 const TEN_MINUTES = 10 * 60 * 1000;
 const WEB_FOLDER = path.join(__dirname, '..', '..', 'web', 'dist');
 
+// A Map that forgets: entries expire after `ttl`, and past `max` the oldest one goes.
+// The plain Map kept every place ever searched for as long as the server ran.
+function makeCache(max = 500, ttl = TEN_MINUTES, now = Date.now) {
+  const map = new Map();
+  return {
+    get(key) {
+      const saved = map.get(key);
+      if (!saved) return undefined;
+      if (saved.expires <= now()) {
+        map.delete(key);
+        return undefined;
+      }
+      return saved.data;
+    },
+    set(key, data) {
+      map.delete(key); // re-adding puts it at the end, as the newest
+      map.set(key, { data, expires: now() + ttl });
+      if (map.size > max) map.delete(map.keys().next().value);
+    },
+    get size() {
+      return map.size;
+    },
+  };
+}
+
 function createApp(client, { source = 'openweather' } = {}) {
   const app = express();
   app.set('trust proxy', 1); // so the rate limit gets the right IP on Render
 
   // cache by coordinate (2 decimal places is roughly 1 km)
-  const cache = new Map();
+  const cache = makeCache();
 
   async function getWeather(lat, lon) {
     const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
     const saved = cache.get(key);
-    if (saved && saved.expires > Date.now()) return saved.data;
+    if (saved) return saved;
 
     const [current, forecast, air] = await Promise.all([
       client.current(lat, lon),
@@ -28,7 +53,7 @@ function createApp(client, { source = 'openweather' } = {}) {
     ]);
 
     const data = { current, forecast, air };
-    cache.set(key, { data, expires: Date.now() + TEN_MINUTES });
+    cache.set(key, data);
     return data;
   }
 
@@ -105,4 +130,4 @@ function createApp(client, { source = 'openweather' } = {}) {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, makeCache };
