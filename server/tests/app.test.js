@@ -109,6 +109,21 @@ describe('GET /api/cities', () => {
   });
 });
 
+describe('long text in the query', () => {
+  it('a city name over 100 characters is refused and the name sent along is cut', async () => {
+    const { client, calls } = fakeClient();
+    const app = createApp(client);
+    const long = await request(app).get(`/api/weather?city=${'a'.repeat(101)}`);
+    assert.equal(long.status, 400);
+    assert.equal(calls.cities, 0);
+
+    const res = await request(app).get(`/api/weather?lat=-23.55&lon=-46.63&name=${'b'.repeat(300)}&state=%20`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.location.name.length, 100);
+    assert.equal(res.body.location.state, null);
+  });
+});
+
 describe('the cache', () => {
   it('forgets after the time is up and keeps only the newest places', () => {
     let now = 0;

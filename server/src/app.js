@@ -87,6 +87,7 @@ function createApp(client, { source = 'openweather' } = {}) {
 
       if (req.query.city) {
         const name = String(req.query.city).trim();
+        if (name.length > 100) throw httpError(400, 'That city name is too long.');
         const [city] = await client.cities(name, 1);
         if (!city) throw httpError(404, `Couldn't find any city called "${name}".`);
         location = formatCity(city);
@@ -99,7 +100,9 @@ function createApp(client, { source = 'openweather' } = {}) {
 
         if (req.query.name) {
           // when it comes from the autocomplete the name comes along
-          location = { name: req.query.name, state: req.query.state || null, country: req.query.country || null, lat, lon };
+          // these only get shown back, but there's no reason to echo a page of text
+          const short = (v) => (v ? String(v).trim().slice(0, 100) || null : null);
+          location = { name: short(req.query.name) || 'Your location', state: short(req.query.state), country: short(req.query.country), lat, lon };
         } else {
           const [found] = await client.reverse(lat, lon).catch(() => []);
           location = found ? { ...formatCity(found), lat, lon } : { name: 'Your location', state: null, country: null, lat, lon };
