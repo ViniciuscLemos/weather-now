@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { suggestCities } from '../api';
 import { fullName } from '../utils/format';
 
@@ -7,6 +7,22 @@ export default function Search({ onSearch, onPick, onLocate, loading }) {
   const [suggestions, setSuggestions] = useState([]);
   const [show, setShow] = useState(false);
   const [highlight, setHighlight] = useState(-1);
+  const input = useRef(null);
+
+  // "/" jumps to the search from anywhere, like on GitHub or YouTube; not while typing
+  // somewhere else, and not with Ctrl or Alt, which belong to the browser
+  useEffect(() => {
+    function onSlash(e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+      e.preventDefault();
+      input.current?.focus();
+      input.current?.select();
+    }
+    document.addEventListener('keydown', onSlash);
+    return () => document.removeEventListener('keydown', onSlash);
+  }, []);
 
   // waits for the typing to stop for about 300ms before fetching suggestions
   useEffect(() => {
@@ -73,6 +89,7 @@ export default function Search({ onSearch, onPick, onLocate, loading }) {
     <form className="search" onSubmit={submit}>
       <div className="field">
         <input
+          ref={input}
           type="text"
           value={text}
           onChange={(e) => { setText(e.target.value); setShow(true); }}

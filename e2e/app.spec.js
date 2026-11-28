@@ -39,6 +39,18 @@ test('suggests cities while typing and picks one with the keyboard', async ({ pa
   expect(calls[0]).toContain('lat=');
 });
 
+test('the / key jumps to the search', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: '°F' }).focus();
+  await page.keyboard.press('/');
+  const box = page.getByRole('combobox', { name: 'City' });
+  await expect(box).toBeFocused();
+  // once there, a / is just a character
+  await page.keyboard.type('a/b');
+  await expect(box).toHaveValue('a/b');
+});
+
 test('switches between °C and °F, and remembers it', async ({ page }) => {
   await mockApi(page);
   await page.goto('/');

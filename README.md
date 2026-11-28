@@ -68,6 +68,7 @@ npm test
 - °C or °F (it's remembered)
 - recently searched cities (each one can be removed on its own)
 - the temperature and the city in the browser tab
+- `/` from anywhere on the page jumps to the search, like on GitHub
 - times always in the city's timezone (if you search Tokyo, the sunset shows Tokyo's time)
 - one color follows the weather (the band on top, the temperature line and the sun's arc): amber when it's sunny, gray when cloudy, blue for rain, violet at night
 - weather icons drawn in SVG (the sun rays turn slowly and the rain falls, unless the system asks for reduced motion)
