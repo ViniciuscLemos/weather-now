@@ -50,6 +50,8 @@ export default function App() {
       setData(response);
 
       const { name, state, country, lat, lon } = response.location;
+      // the address follows the city on screen, so copying it shares this forecast
+      history.replaceState(null, '', `?${new URLSearchParams({ city: name })}`);
       // the state counts too: Santa Maria (RS) and Santa Maria (DF) are different places
       const same = (c) => c.name === name && c.state === state && c.country === country;
       setRecent((list) => [{ name, state, country, lat, lon }, ...list.filter((c) => !same(c))].slice(0, 5));
@@ -79,9 +81,11 @@ export default function App() {
     );
   }
 
-  // opens straight on the last searched city
+  // a link with ?city=Recife opens on Recife; without one, on the last searched city
   useEffect(() => {
-    if (recent.length) searchPlace(recent[0]);
+    const linked = new URLSearchParams(location.search).get('city')?.trim();
+    if (linked) searchName(linked.slice(0, 100));
+    else if (recent.length) searchPlace(recent[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

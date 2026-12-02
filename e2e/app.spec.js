@@ -39,6 +39,15 @@ test('suggests cities while typing and picks one with the keyboard', async ({ pa
   expect(calls[0]).toContain('lat=');
 });
 
+test('a link with ?city= opens that city, and the address follows the search', async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto('/?city=Recife');
+  await expect(page.locator('.temp')).toHaveText('18°C');
+  expect(calls).toEqual(['city=Recife']);
+  // the fake API always answers São Paulo, and the address takes the name it answered with
+  await expect(page).toHaveURL(/\?city=S%C3%A3o\+Paulo$/);
+});
+
 test('the / key jumps to the search', async ({ page }) => {
   await mockApi(page);
   await page.goto('/');
