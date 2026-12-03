@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -24,6 +24,20 @@ describe('windWord', () => {
     expect(windWord(60)).toBe('gale');
     expect(windWord(120)).toBe('storm');
     expect(windWord(null)).toBe('');
+  });
+});
+
+describe('wearNote', () => {
+  const hour = (temperature, rain = 0) => ({ temperature, rain_chance: rain });
+  it('says what to take for the next hours', () => {
+    expect(wearNote([hour(24), hour(13, 60), hour(12)], 'C')).toBe('Take an umbrella and a jacket (down to 12°).');
+    expect(wearNote([hour(31), hour(33)], 'C')).toBe('Take water.');
+    expect(wearNote([hour(12)], 'F')).toBe('Take a jacket (down to 54°).');
+  });
+
+  it('nothing when the weather asks for nothing', () => {
+    expect(wearNote([hour(22, 20), hour(25)], 'C')).toBe('');
+    expect(wearNote([], 'C')).toBe('');
   });
 });
 

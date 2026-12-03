@@ -91,6 +91,21 @@ export function rainNote(hours, offset) {
   return `Rain likely from ${formatTime(first.time, offset)} (up to ${peak}%)`;
 }
 
+// what to take when going out, from the same hours: the umbrella from the rain chance, a
+// jacket when it gets cold later even if it's warm now (the classic São Paulo afternoon)
+export function wearNote(hours, unit) {
+  if (!hours.length) return '';
+  const temps = hours.map((h) => h.temperature);
+  const coldest = Math.min(...temps);
+  const items = [];
+  if (hours.some((h) => h.rain_chance >= 50)) items.push('an umbrella');
+  if (coldest < 15) items.push(`a jacket (down to ${temperature(coldest, unit)}°)`);
+  if (Math.max(...temps) >= 30) items.push('water');
+  if (!items.length) return '';
+  const last = items.pop();
+  return `Take ${items.length ? `${items.join(', ')} and ${last}` : last}.`;
+}
+
 export function fullName(place) {
   return [place.name, place.state, place.country].filter(Boolean).join(', ');
 }
