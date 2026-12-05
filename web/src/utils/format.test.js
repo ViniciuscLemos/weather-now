@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -24,6 +24,26 @@ describe('windWord', () => {
     expect(windWord(60)).toBe('gale');
     expect(windWord(120)).toBe('storm');
     expect(windWord(null)).toBe('');
+  });
+});
+
+describe('dryDayNote', () => {
+  const day = (date, rain) => ({ date, rain_chance: rain });
+  it('says which day ahead looks dry when it rains today', () => {
+    const week = [day('2026-12-05', 80), day('2026-12-06', 40), day('2026-12-07', 10), day('2026-12-08', 0)];
+    expect(dryDayNote(week, '2026-12-05')).toBe('Rain likely today; Mon 12/07 looks dry (10% chance).');
+    expect(dryDayNote([day('2026-12-05', 60), day('2026-12-06', 20)], '2026-12-05'))
+      .toBe('Rain likely today; tomorrow looks dry (20% chance).');
+  });
+
+  it('or that it keeps raining', () => {
+    expect(dryDayNote([day('2026-12-05', 90), day('2026-12-06', 70), day('2026-12-07', 35)], '2026-12-05'))
+      .toBe('Rain likely today and every day until Mon 12/07.');
+  });
+
+  it('nothing on a dry day or with a single day', () => {
+    expect(dryDayNote([day('2026-12-05', 20), day('2026-12-06', 90)], '2026-12-05')).toBe('');
+    expect(dryDayNote([day('2026-12-05', 90)], '2026-12-05')).toBe('');
   });
 });
 

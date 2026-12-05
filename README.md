@@ -74,6 +74,7 @@ npm test
 - one color follows the weather (the band on top, the temperature line and the sun's arc): amber when it's sunny, gray when cloudy, blue for rain, violet at night
 - weather icons drawn in SVG (the sun rays turn slowly and the rain falls, unless the system asks for reduced motion)
 - one line saying if and when rain is likely in the next hours
+- on a rainy day, which day ahead looks dry (or that the rain goes on all week)
 - and one saying what to take: an umbrella, a jacket when it gets cold later (with how cold), water on a hot day
 - a temperature line over the next hours and, for the next days, low-high bars on the same scale for the whole week
 - where the sun is between sunrise and sunset

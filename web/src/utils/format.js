@@ -106,6 +106,18 @@ export function wearNote(hours, unit) {
   return `Take ${items.length ? `${items.join(', ')} and ${last}` : last}.`;
 }
 
+// on a rainy day the question is "when does it stop?": the first day ahead that looks dry.
+// Below 30% counts as dry, which leaves the 30-50% days out of both answers
+export function dryDayNote(days, todayIso) {
+  if (days.length < 2 || days[0].rain_chance < 50) return '';
+  const first = dayName(days[0].date, todayIso);
+  const rainy = first === 'Today' || first === 'Tomorrow' ? `Rain likely ${first.toLowerCase()}` : `Rain likely on ${first}`;
+  const dry = days.slice(1).find((d) => d.rain_chance < 30);
+  if (!dry) return `${rainy} and every day until ${dayName(days[days.length - 1].date, todayIso)}.`;
+  const when = dayName(dry.date, todayIso);
+  return `${rainy}; ${when === 'Tomorrow' ? 'tomorrow' : when} looks dry (${dry.rain_chance}% chance).`;
+}
+
 export function fullName(place) {
   return [place.name, place.state, place.country].filter(Boolean).join(', ');
 }
