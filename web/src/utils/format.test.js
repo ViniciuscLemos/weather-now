@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -58,6 +58,21 @@ describe('wearNote', () => {
   it('nothing when the weather asks for nothing', () => {
     expect(wearNote([hour(22, 20), hour(25)], 'C')).toBe('');
     expect(wearNote([], 'C')).toBe('');
+  });
+});
+
+describe('outsideNote', () => {
+  const at = (hour, temperature, rain = 0, icon = '01d') => ({ time: Date.UTC(2026, 11, 9, hour) / 1000, temperature, rain_chance: rain, icon });
+  it('picks the mildest dry daytime hour when the hours are mixed', () => {
+    const hours = [at(15, 31), at(18, 24, 10), at(21, 20, 70, '10d'), at(0, 19, 0, '01n')];
+    expect(outsideNote(hours, -10800, 'C')).toBe('Best time to be outside: 15:00 (24°, 10% rain).');
+    expect(outsideNote(hours, -10800, 'F')).toBe('Best time to be outside: 15:00 (75°, 10% rain).');
+  });
+
+  it('nothing when every hour is nice, or no daytime hour is dry', () => {
+    expect(outsideNote([at(15, 22), at(18, 20, 20)], 0, 'C')).toBe('');
+    expect(outsideNote([at(15, 22, 80, '10d'), at(0, 18, 0, '01n')], 0, 'C')).toBe('');
+    expect(outsideNote([], 0, 'C')).toBe('');
   });
 });
 

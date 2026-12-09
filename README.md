@@ -76,6 +76,7 @@ npm test
 - one line saying if and when rain is likely in the next hours
 - on a rainy day, which day ahead looks dry (or that the rain goes on all week)
 - and one saying what to take: an umbrella, a jacket when it gets cold later (with how cold), water on a hot day
+- when the next hours are mixed, the best one to be outside: daytime, little chance of rain, closest to 21°. On a day that's nice all along it says nothing
 - a temperature line over the next hours and, for the next days, low-high bars on the same scale for the whole week
 - where the sun is between sunrise and sunset
 - the dew point next to the humidity, which says more about how muggy it feels than the humidity alone

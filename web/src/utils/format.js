@@ -106,6 +106,19 @@ export function wearNote(hours, unit) {
   return `Take ${items.length ? `${items.join(', ')} and ${last}` : last}.`;
 }
 
+// when the next hours are mixed (rain coming, or too hot or too cold at some point), the
+// daytime hour closest to 21° with little chance of rain, for a walk or a run.
+// On a day that's nice all along there's nothing to pick, so nothing is said
+export function outsideNote(hours, offset, unit) {
+  const nice = (h) => h.rain_chance < 30 && h.temperature >= 15 && h.temperature <= 28;
+  if (!hours.length || hours.every(nice)) return '';
+  const day = hours.filter((h) => h.rain_chance < 30 && !String(h.icon || '').endsWith('n'));
+  if (!day.length) return '';
+  const score = (h) => Math.abs(h.temperature - 21) + h.rain_chance / 10;
+  const best = day.reduce((a, b) => (score(b) < score(a) ? b : a));
+  return `Best time to be outside: ${formatTime(best.time, offset)} (${temperature(best.temperature, unit)}°, ${best.rain_chance}% rain).`;
+}
+
 // on a rainy day the question is "when does it stop?": the first day ahead that looks dry.
 // Below 30% counts as dry, which leaves the 30-50% days out of both answers
 export function dryDayNote(days, todayIso) {
