@@ -75,6 +75,7 @@ npm test
 - weather icons drawn in SVG (the sun rays turn slowly and the rain falls, unless the system asks for reduced motion)
 - one line saying if and when rain is likely in the next hours
 - on a rainy day, which day ahead looks dry (or that the rain goes on all week)
+- when a front comes in or a heat wave starts, the first day whose high jumps 5° or more from the day before, with both highs ("Cools down on Thu: a high of 22°, after 30° Wed")
 - and one saying what to take: an umbrella, a jacket when it gets cold later (with how cold), water on a hot day
 - when the next hours are mixed, the best one to be outside: daytime, little chance of rain, closest to 21°. On a day that's nice all along it says nothing
 - a temperature line over the next hours and, for the next days, low-high bars on the same scale for the whole week

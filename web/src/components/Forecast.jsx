@@ -1,4 +1,4 @@
-import { dayName, dryDayNote, formatTime, outsideNote, rainNote, temperature, wearNote } from '../utils/format';
+import { dayName, dryDayNote, formatTime, outsideNote, rainNote, swingNote, temperature, wearNote } from '../utils/format';
 import WeatherIcon from './WeatherIcon';
 
 // line through the temperatures, drawn behind the hour columns.
@@ -88,6 +88,7 @@ export function NextDays({ days, today, unit }) {
         ))}
       </ul>
       {dryDayNote(days, today) && <p className="muted rain-note">{dryDayNote(days, today)}</p>}
+      {swingNote(days, today, unit) && <p className="muted rain-note">{swingNote(days, today, unit)}</p>}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote, swingNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -24,6 +24,21 @@ describe('windWord', () => {
     expect(windWord(60)).toBe('gale');
     expect(windWord(120)).toBe('storm');
     expect(windWord(null)).toBe('');
+  });
+});
+
+describe('swingNote', () => {
+  const day = (date, max) => ({ date, max });
+  it('says the first big change in the highs, with both of them', () => {
+    const week = [day('2026-12-05', 31), day('2026-12-06', 30), day('2026-12-07', 22), day('2026-12-08', 33)];
+    expect(swingNote(week, '2026-12-05', 'C')).toBe('Cools down on Mon 12/07: a high of 22°, after 30° tomorrow.');
+    expect(swingNote([day('2026-12-05', 20), day('2026-12-06', 27)], '2026-12-05', 'C'))
+      .toBe('Warms up tomorrow: a high of 27°, after 20° today.');
+  });
+
+  it('follows the unit and stays quiet on an even week', () => {
+    expect(swingNote([day('2026-12-05', 20), day('2026-12-06', 27)], '2026-12-05', 'F')).toContain('a high of 81°, after 68° today');
+    expect(swingNote([day('2026-12-05', 25), day('2026-12-06', 28), day('2026-12-07', 24)], '2026-12-05', 'C')).toBe('');
   });
 });
 

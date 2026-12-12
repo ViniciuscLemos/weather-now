@@ -131,6 +131,23 @@ export function dryDayNote(days, todayIso) {
   return `${rainy}; ${when === 'Tomorrow' ? 'tomorrow' : when} looks dry (${dry.rain_chance}% chance).`;
 }
 
+// a front coming in or a heat wave starting: the first day whose high is 5°C or more away
+// from the day before, said with both highs so the size of the change is clear.
+// Small ups and downs are left out, they're just the week
+export function swingNote(days, todayIso, unit) {
+  for (let i = 1; i < days.length; i++) {
+    const change = days[i].max - days[i - 1].max;
+    if (Math.abs(change) < 5) continue;
+    const when = dayName(days[i].date, todayIso);
+    const before = dayName(days[i - 1].date, todayIso);
+    const verb = change < 0 ? 'Cools down' : 'Warms up';
+    const on = when === 'Tomorrow' ? 'tomorrow' : `on ${when}`;
+    const from = before === 'Today' ? 'today' : before === 'Tomorrow' ? 'tomorrow' : before;
+    return `${verb} ${on}: a high of ${temperature(days[i].max, unit)}°, after ${temperature(days[i - 1].max, unit)}° ${from}.`;
+  }
+  return '';
+}
+
 export function fullName(place) {
   return [place.name, place.state, place.country].filter(Boolean).join(', ');
 }
