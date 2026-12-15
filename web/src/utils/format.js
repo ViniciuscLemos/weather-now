@@ -148,6 +148,21 @@ export function swingNote(days, todayIso, unit) {
   return '';
 }
 
+// "feels like 34°" next to 29° raises the question of why. When the gap is 3° or more it gets a
+// reason: humidity holding the heat in, or wind taking it away. The gap is worked out in the
+// unit on screen, so it matches the two numbers the person is looking at
+export function feelsNote(current, unit) {
+  if (current?.feels_like == null || current.temperature == null) return '';
+  const gap = temperature(current.feels_like, unit) - temperature(current.temperature, unit);
+  if (Math.abs(gap) < 3) return '';
+  if (gap > 0) {
+    const why = current.humidity >= 60 ? ': the humidity keeps the sweat from cooling you' : '';
+    return `Feels ${gap}° warmer${why}.`;
+  }
+  const why = current.wind_kmh >= 12 ? ': the wind takes the heat away' : current.humidity >= 80 ? ': the damp air makes the cold bite more' : '';
+  return `Feels ${-gap}° colder${why}.`;
+}
+
 export function fullName(place) {
   return [place.name, place.state, place.country].filter(Boolean).join(', ');
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote, swingNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote, swingNote, feelsNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -155,5 +155,29 @@ describe('format', () => {
     expect(backgroundFor('01d')).toBe('clear');
     expect(backgroundFor('10d')).toBe('rain');
     expect(backgroundFor('10n')).toBe('night');
+  });
+});
+
+describe('feelsNote', () => {
+  const now = (temperature, feels_like, humidity = 50, wind_kmh = 5) => ({ temperature, feels_like, humidity, wind_kmh });
+
+  it('says why when the gap is 3 degrees or more', () => {
+    expect(feelsNote(now(29, 34, 75), 'C')).toBe('Feels 5° warmer: the humidity keeps the sweat from cooling you.');
+    expect(feelsNote(now(10, 6, 60, 25), 'C')).toBe('Feels 4° colder: the wind takes the heat away.');
+    expect(feelsNote(now(8, 5, 90), 'C')).toBe('Feels 3° colder: the damp air makes the cold bite more.');
+    // the gap without an obvious cause still gets said
+    expect(feelsNote(now(30, 33, 30), 'C')).toBe('Feels 3° warmer.');
+  });
+
+  it('stays quiet on small gaps and missing data', () => {
+    expect(feelsNote(now(20, 22), 'C')).toBe('');
+    expect(feelsNote(now(20, null), 'C')).toBe('');
+    expect(feelsNote(null, 'C')).toBe('');
+  });
+
+  it('counts the gap in the unit on screen', () => {
+    // 2°C is under the line, but it's 4°F on a page in °F
+    expect(feelsNote(now(20, 22, 70), 'C')).toBe('');
+    expect(feelsNote(now(20, 22, 70), 'F')).toBe('Feels 4° warmer: the humidity keeps the sweat from cooling you.');
   });
 });
