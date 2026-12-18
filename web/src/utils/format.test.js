@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote, swingNote, feelsNote } from './format';
+import { backgroundFor, dayName, dewPoint, distance, formatTime, localIsoDate, temperature, windDirection, windWord, pageTitle, rainNote, wearNote, dryDayNote, outsideNote, swingNote, feelsNote, airNote } from './format';
 
 describe('dewPoint', () => {
   it('matches the usual tables', () => {
@@ -179,5 +179,25 @@ describe('feelsNote', () => {
     // 2°C is under the line, but it's 4°F on a page in °F
     expect(feelsNote(now(20, 22, 70), 'C')).toBe('');
     expect(feelsNote(now(20, 22, 70), 'F')).toBe('Feels 4° warmer: the humidity keeps the sweat from cooling you.');
+  });
+});
+
+describe('airNote', () => {
+  it('says who should take it easy and how bad PM2.5 is', () => {
+    expect(airNote({ index: 3, label: 'Moderate', pm2_5: 20 })).toBe('Sensitive people (asthma, kids, older adults) should go easy on long workouts outside.');
+    expect(airNote({ index: 4, label: 'Poor', pm2_5: 62.4 })).toBe('Better to exercise indoors today. PM2.5 is 62 µg/m³, 4× the WHO daily limit.');
+    expect(airNote({ index: 5, label: 'Very poor', pm2_5: 160 })).toBe('Better to stay in with the windows closed if you can, and skip exercise outside. PM2.5 is 160 µg/m³, 11× the WHO daily limit.');
+  });
+
+  it('leaves the number out when PM2.5 is not the problem', () => {
+    // a Poor index can come from ozone or NO2 with PM2.5 still low
+    expect(airNote({ index: 4, label: 'Poor', pm2_5: 18 })).toBe('Better to exercise indoors today.');
+    expect(airNote({ index: 4, label: 'Poor', pm2_5: null })).toBe('Better to exercise indoors today.');
+  });
+
+  it('stays quiet when the air is fine or missing', () => {
+    expect(airNote({ index: 1, label: 'Good', pm2_5: 4 })).toBe('');
+    expect(airNote({ index: 2, label: 'Fair', pm2_5: 12 })).toBe('');
+    expect(airNote(null)).toBe('');
   });
 });

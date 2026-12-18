@@ -1,4 +1,4 @@
-import { dewPoint, distance, feelsNote, formatTime, fullName, temperature, windDirection, windWord, windSpeed } from '../utils/format';
+import { airNote, dewPoint, distance, feelsNote, formatTime, fullName, temperature, windDirection, windWord, windSpeed } from '../utils/format';
 import WeatherIcon from './WeatherIcon';
 
 const AIR_COLORS = { 1: '#2e9e5b', 2: '#7cae1f', 3: '#d69e2e', 4: '#dd6b20', 5: '#c53030' };
@@ -90,6 +90,7 @@ export default function CurrentWeather({ location, current, air, unit }) {
           </div>
         )}
       </dl>
+      {airNote(air) && <p className="muted air-note">{airNote(air)}</p>}
 
       {current.sunrise && current.sunset && <SunPath current={current} offset={offset} />}
     </section>

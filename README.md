@@ -81,6 +81,7 @@ npm test
 - a temperature line over the next hours and, for the next days, low-high bars on the same scale for the whole week
 - where the sun is between sunrise and sunset
 - when it feels 3° or more off the thermometer, why: the humidity holding the heat in, or the wind taking it away ("Feels 5° warmer: the humidity keeps the sweat from cooling you")
+- when the air quality is Moderate or worse, what to do about it: who should go easy outside, and on bad days how many times over the WHO daily limit the PM2.5 is ("Better to exercise indoors today. PM2.5 is 62 µg/m³, 4× the WHO daily limit.")
 - the dew point next to the humidity, which says more about how muggy it feels than the humidity alone
 - the wind in words too (calm, breeze, strong wind...), roughly the Beaufort scale
 - dark mode, which follows the system theme

@@ -2,8 +2,8 @@
 const weather = require('./fixtures/weather.json');
 const cities = require('./fixtures/cities.json');
 
-/** Mocks the API; `delay` holds the weather answer back, to see the loading state. */
-async function mockApi(page, { delay = 0, fail = false } = {}) {
+/** Mocks the API; `delay` holds the weather answer back, to see the loading state, `air` swaps the air quality. */
+async function mockApi(page, { delay = 0, fail = false, air } = {}) {
   const calls = [];
   await page.route('**/api/cities?*', (route) => {
     const q = new URL(route.request().url()).searchParams.get('q') ?? '';
@@ -13,7 +13,7 @@ async function mockApi(page, { delay = 0, fail = false } = {}) {
     calls.push(new URL(route.request().url()).searchParams.toString());
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     if (fail) return route.fulfill({ status: 404, json: { error: 'City not found.' } });
-    route.fulfill({ json: weather });
+    route.fulfill({ json: air ? { ...weather, air_quality: air } : weather });
   });
   return calls;
 }

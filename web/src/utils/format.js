@@ -166,3 +166,19 @@ export function feelsNote(current, unit) {
 export function fullName(place) {
   return [place.name, place.state, place.country].filter(Boolean).join(', ');
 }
+
+// the air quality shows as a word ("Poor"), which doesn't say what to do about it. From
+// Moderate up it gets a line: who should take it easy, and on bad days how far PM2.5 is over
+// the WHO 24h guideline (15 µg/m³), which is the number that turns "Poor" into something real
+export const WHO_PM25 = 15;
+
+export function airNote(air) {
+  if (!air?.index || air.index < 3) return '';
+  if (air.index === 3) return 'Sensitive people (asthma, kids, older adults) should go easy on long workouts outside.';
+  const times = air.pm2_5 != null ? Math.round(air.pm2_5 / WHO_PM25) : 0;
+  const over = times >= 2 ? ` PM2.5 is ${Math.round(air.pm2_5)} µg/m³, ${times}× the WHO daily limit.` : '';
+  const advice = air.index === 5
+    ? 'Better to stay in with the windows closed if you can, and skip exercise outside.'
+    : 'Better to exercise indoors today.';
+  return `${advice}${over}`;
+}

@@ -127,3 +127,16 @@ test('shows the error from the server', async ({ page }) => {
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('.error')).toHaveText('City not found.');
 });
+
+test('says what to do when the air is poor', async ({ page }) => {
+  await mockApi(page, { air: { index: 4, label: 'Poor', pm2_5: 62.4, pm10: 80 } });
+  await page.goto('/?city=Sao+Paulo');
+  await expect(page.locator('.air-note')).toHaveText('Better to exercise indoors today. PM2.5 is 62 µg/m³, 4× the WHO daily limit.');
+});
+
+test('no air line on a clean day', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?city=Sao+Paulo');
+  await expect(page.locator('.temp')).toHaveText('18°C');
+  await expect(page.locator('.air-note')).toHaveCount(0);
+});
